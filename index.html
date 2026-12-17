@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>silenterased.hpp</title>
+<link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-3e_w-jgZxmV1qbXby-nrdHYpHjeZvZuXR1hk5wMfJQ&s=10">
+<link rel="apple-touch-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-3e_w-jgZxmV1qbXby-nrdHYpHjeZvZuXR1hk5wMfJQ&s=10">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--white:#fff;--dim:rgba(255,255,255,.55);--glass:rgba(12,12,12,.55);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--white);font-family:'Outfit',sans-serif;overflow-x:hidden}
+.bg{position:fixed;inset:-40px;background:url('https://i.pinimg.com/originals/74/79/90/747990a6058ee6891c9c43b22649970d.gif') center/cover no-repeat;filter:blur(7px) grayscale(1) brightness(.6) contrast(1.1);transform:scale(1.08);z-index:0}
+.shade{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.75) 100%);z-index:1}
+#stars{position:fixed;inset:0;z-index:2;pointer-events:none}
+#enter{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);backdrop-filter:blur(14px);cursor:pointer;transition:opacity .8s,visibility .8s}
+#enter span{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;letter-spacing:.3em;animation:pulse 2.4s ease-in-out infinite}
+#enter.gone{opacity:0;visibility:hidden}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.volume{position:fixed;top:18px;left:18px;z-index:20;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);transition:background .3s}
+.volume:hover{background:rgba(30,30,30,.7)}
+.volume button{background:none;border:0;color:var(--white);cursor:pointer;display:flex;transition:transform .25s}
+.volume button:hover{transform:scale(1.15)}
+.volume svg{width:24px;height:24px}
+.volume input{width:0;opacity:0;transition:width .35s,opacity .35s;accent-color:#fff;height:3px;cursor:pointer}
+.volume:hover input{width:90px;opacity:1}
+.wrap{position:relative;z-index:10;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:90px 16px 40px}
+.stack{width:min(700px,100%);display:flex;flex-direction:column;gap:16px;opacity:0;transform:translateY(24px) scale(.97);transition:opacity 1s .3s,transform 1s .3s}
+.stack.show{opacity:1;transform:none}
+.card{position:relative;border-radius:26px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);overflow:hidden;transition:transform .25s ease-out,border-color .35s,box-shadow .35s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.09),transparent 60%);opacity:0;transition:opacity .35s;pointer-events:none}
+.card:hover{border-color:rgba(255,255,255,.28);box-shadow:0 0 40px rgba(255,255,255,.07)}
+.card:hover::before{opacity:1}
+.main{padding:96px 32px 30px;margin-top:56px;overflow:visible}
+.avatar_big{position:absolute;top:-56px;left:30px;width:112px;height:112px;border-radius:50%;object-fit:cover;background:#111;border:3px solid #000;box-shadow:0 0 0 1px var(--line),0 0 30px rgba(255,255,255,.15);transition:transform .4s,box-shadow .4s;display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:600}
+.avatar_big:hover{transform:rotate(-6deg) scale(1.07);box-shadow:0 0 0 1px #fff,0 0 45px rgba(255,255,255,.4)}
+.name_row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,2.8rem);letter-spacing:-.02em;line-height:1.1;text-shadow:0 0 24px rgba(255,255,255,.35)}
+.caret{display:inline-block;width:2px;height:.9em;background:#fff;margin-left:3px;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.badges{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.badges img{width:20px;height:20px;object-fit:contain;filter:grayscale(1) brightness(1.25);transition:transform .25s,filter .25s}
+.badges img:hover{transform:translateY(-3px) scale(1.3);filter:grayscale(0) drop-shadow(0 0 6px #fff)}
+.bio{margin-top:14px;font-size:1.02rem;line-height:1.55;color:rgba(255,255,255,.85);min-height:3.2em;max-width:560px}
+.projects{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.project{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;text-decoration:none;font-size:.92rem;transition:transform .25s,background .25s,border-color .25s,box-shadow .25s}
+.project img{width:18px;height:18px}
+.project:hover{transform:translateY(-3px);background:rgba(255,255,255,.13);border-color:#fff;box-shadow:0 8px 28px rgba(255,255,255,.12)}
+.icons{display:flex;justify-content:center;gap:18px;margin-top:26px}
+.icons a{display:flex;padding:8px;transition:transform .3s cubic-bezier(.3,1.8,.5,1),filter .3s}
+.icons img{width:36px;height:36px;filter:drop-shadow(0 0 7px rgba(255,255,255,.7));transition:filter .3s}
+.icons a:hover{transform:translateY(-7px) scale(1.2) rotate(-5deg)}
+.icons a:hover img{filter:drop-shadow(0 0 16px #fff) drop-shadow(0 0 30px rgba(255,255,255,.6))}
+.icons a:active{transform:scale(.9)}
+.presence{display:flex;align-items:center;gap:16px;padding:16px 20px}
+.av_wrap{position:relative;flex:none;width:54px;height:54px}
+.av_wrap img,.av_wrap .ph{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#151515;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.3rem}
+.dot{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center}
+.dot i{display:block;border-radius:50%;width:12px;height:12px;background:#fff}
+.dot.idle i{background:transparent;box-shadow:inset -4px 2px 0 0 #aaa}
+.dot.dnd i{background:#fff;height:12px;position:relative}
+.dot.dnd i::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:2px;background:#000;border-radius:2px}
+.dot.offline i{background:transparent;border:2.5px solid #777}
+.who{min-width:0}
+.who_top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who_name{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:1.08rem}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid var(--line);font-size:.74rem;font-weight:500}
+.tag svg{width:11px;height:11px;fill:#fff}
+.pron{font-size:.78rem;color:var(--dim)}
+.status{font-size:.86rem;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc_link{margin-left:auto;flex:none;display:flex;padding:8px;transition:transform .3s,filter .3s}
+.dc_link img{width:24px;height:24px;opacity:.8}
+.dc_link:hover{transform:scale(1.2) rotate(8deg);filter:drop-shadow(0 0 10px #fff)}
+.dc_link:hover img{opacity:1}
+.player{display:flex;align-items:center;gap:16px;padding:16px 20px}
+.cover{flex:none;width:76px;height:57px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.12);filter:grayscale(1) contrast(1.1);transition:transform .35s,filter .35s,box-shadow .35s}
+.cover:hover{transform:scale(1.08) rotate(-2deg);filter:grayscale(0);box-shadow:0 0 24px rgba(255,255,255,.35)}
+.player.playing .cover{box-shadow:0 0 22px rgba(255,255,255,.25)}
+.track_artist{color:var(--dim);font-weight:400;text-decoration:none;transition:color .25s,text-shadow .25s}
+.track_artist:hover{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.8)}
+.track{flex:1;min-width:0}
+.track_title{font-weight:500;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar_row{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:.84rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:14px;display:flex;align-items:center;cursor:pointer}
+.bar_line{position:relative;width:100%;height:3px;border-radius:3px;background:rgba(255,255,255,.2);transition:height .2s}
+.bar:hover .bar_line{height:6px}
+.bar_fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}
+.ctrls{display:flex;align-items:center;gap:6px}
+.ctrls button{background:none;border:0;color:#fff;cursor:pointer;padding:6px;display:flex;transition:transform .2s,filter .2s}
+.ctrls button:hover{transform:scale(1.25);filter:drop-shadow(0 0 8px #fff)}
+.ctrls button:active{transform:scale(.9)}
+.ctrls svg{width:22px;height:22px;fill:#fff}
+@media(max-width:560px){.main{padding:96px 20px 24px}.player,.presence{padding:14px}.ctrls .skip{display:none}.avatar_big{left:20px}.who_name{font-size:.98rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="shade"></div>
+<canvas id="stars"></canvas>
+
+<div id="enter"><span>click to enter</span></div>
+
+<div class="volume">
+<button id="mute_btn" aria-label="volume">
+<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff"/><path id="wave_a" d="M15.5 8.5a5 5 0 0 1 0 7"/><path id="wave_b" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+</button>
+<input id="vol_range" type="range" min="0" max="1" step="0.01" value="0.5">
+</div>
+
+<div class="wrap">
+<div class="stack" id="stack">
+
+<div class="card main tilt">
+<img class="avatar_big" id="main_avatar" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-3e_w-jgZxmV1qbXby-nrdHYpHjeZvZuXR1hk5wMfJQ&s=10" alt="pfp">
+<div class="name_row">
+<h1 class="name"><span id="typed_name"></span><span class="caret" id="name_caret"></span></h1>
+<div class="badges">
+<img src="https://static.wikia.nocookie.net/discord/images/d/da/Orbs_Apprentice.webp/revision/latest?cb=20261113202316" alt="badge" referrerpolicy="no-referrer">
+<img src="https://static.wikia.nocookie.net/discord/images/8/80/Ca105ad9cfc8580c765101d17bbb2323.png/revision/latest?cb=20260404001456" alt="badge" referrerpolicy="no-referrer">
+<img src="https://static.wikia.nocookie.net/discord/images/3/31/Hypesquad_bravery_badge.png/revision/latest?cb=20210611054025" alt="badge" referrerpolicy="no-referrer">
+<img src="https://static.wikia.nocookie.net/discord/images/7/79/Server_Crown_Badge.png/revision/latest?cb=20240828045341" alt="badge" referrerpolicy="no-referrer">
+<img src="https://static.wikia.nocookie.net/discord/images/c/ce/Streaming_Sensation.svg/revision/latest?cb=20261024214516" alt="badge" referrerpolicy="no-referrer">
+<img src="https://static.wikia.nocookie.net/discord/images/1/1d/Game_Variety_Maverick.svg/revision/latest?cb=20261024215619" alt="badge" referrerpolicy="no-referrer">
+<img src="https://static.wikia.nocookie.net/discord/images/d/dc/Starter_Nitro_Icon.svg/revision/latest?cb=20261029221931" alt="badge" referrerpolicy="no-referrer">
+</div>
+</div>
+<p class="bio"><span id="typed_bio"></span><span class="caret" id="bio_caret"></span></p>
+<div class="projects">
+<a class="project" href="https://discord.gg/F5Zxc94jRc" target="_blank" rel="noopener">
+<img src="https://cdn.simpleicons.org/discord/ffffff" alt="discord">
+<span>BNMCommunity</span>
+</a>
+<a class="project" href="https://github.com/SilentErased/BNMExplorer" target="_blank" rel="noopener">
+<img src="https://cdn.simpleicons.org/github/ffffff" alt="github">
+<span>BNMExplorer</span>
+</a>
+<a class="project" href="https://github.com/SilentErased/UnityPatcher" target="_blank" rel="noopener">
+<img src="https://cdn.simpleicons.org/github/ffffff" alt="github">
+<span>UnityPatcher</span>
+</a>
+<a class="project" href="https://github.com/SilentErased/BNMLoader" target="_blank" rel="noopener">
+<img src="https://cdn.simpleicons.org/github/ffffff" alt="github">
+<span>BNMLoader</span>
+</a>
+<a class="project" href="https://github.com/SilentErased/CS2-Demo-Viewer" target="_blank" rel="noopener">
+<img src="https://cdn.simpleicons.org/github/ffffff" alt="github">
+<span>CS2-Demo-Viewer</span>
+</a>
+</div>
+<div class="icons">
+<a href="https://www.youtube.com/@SilentErased" target="_blank" rel="noopener" aria-label="youtube"><img src="https://cdn.simpleicons.org/youtube/ffffff" alt="youtube"></a>
+<a href="https://discord.com/users/1035571281866801202" target="_blank" rel="noopener" aria-label="discord"><img src="https://cdn.simpleicons.org/discord/ffffff" alt="discord"></a>
+<a href="https://steamcommunity.com/id/silenterased/" target="_blank" rel="noopener" aria-label="steam"><img src="https://cdn.simpleicons.org/steam/ffffff" alt="steam"></a>
+<a href="https://github.com/SilentErased" target="_blank" rel="noopener" aria-label="github"><img src="https://cdn.simpleicons.org/github/ffffff" alt="github"></a>
+</div>
+</div>
+
+<div class="card presence tilt">
+<div class="av_wrap">
+<img id="pres_avatar" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-3e_w-jgZxmV1qbXby-nrdHYpHjeZvZuXR1hk5wMfJQ&s=10" alt="pfp">
+<div class="dot offline" id="pres_dot"><i></i></div>
+</div>
+<div class="who">
+<div class="who_top">
+<span class="who_name" id="pres_name">silenterased.hpp</span>
+<span class="tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>BNME</span>
+</div>
+<div class="pron">silenterased &bull; He/him/his</div>
+<div class="status" id="pres_status">currently doing nothing</div>
+</div>
+<a class="dc_link" href="https://discord.com/users/1035571281866801202" target="_blank" rel="noopener" aria-label="open discord profile"><img src="https://cdn.simpleicons.org/discord/ffffff" alt="discord"></a>
+</div>
+
+<div class="card player tilt" id="player">
+<img class="cover" src="https://va.sndcdn.com/bg/soundcloud:tracks:1119950569/67bb8721-3fe2-4ef9-919e-9f46d36aca42.jpg" alt="cover" referrerpolicy="no-referrer">
+<div class="track">
+<div class="track_title">拷問の時間 <span style="color:var(--dim)">-</span> <a class="track_artist" href="https://soundcloud.com/rorynearly20s" target="_blank" rel="noopener">Loli in early 20s</a></div>
+<div class="bar_row">
+<span id="t_now">0:00</span>
+<div class="bar" id="bar"><div class="bar_line"><div class="bar_fill" id="bar_fill"></div></div></div>
+<span id="t_all">0:00</span>
+</div>
+</div>
+<div class="ctrls">
+<button class="skip" id="prev_btn" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button>
+<button id="play_btn" aria-label="play pause"><svg viewBox="0 0 24 24" id="play_icon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<button class="skip" id="next_btn" aria-label="next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/></svg></button>
+</div>
+</div>
+
+</div>
+</div>
+
+<audio id="audio" src="song.m4a" loop preload="auto"></audio>
+
+<script>
+const discord_id = '1035571281866801202'
+const name_text = 'silenterased.hpp'
+const bio_text = 'reverse engineer / experienced coder 2-3 years experience, really like to bypass games with advanced security'
+const audio = document.getElementById('audio')
+const stack = document.getElementById('stack')
+const enter = document.getElementById('enter')
+const play_icon = document.getElementById('play_icon')
+const player = document.getElementById('player')
+const pause_path = 'M6 5h4v14H6zM14 5h4v14h-4z'
+const play_path = 'M7 4.5v15L19 12z'
+
+function type_text(target, text, speed, done) {
+  let i = 0
+  const timer = setInterval(() => {
+    target.textContent = text.slice(0, ++i)
+    if (i >= text.length) {
+      clearInterval(timer)
+      if (done) done()
+    }
+  }, speed)
+}
+
+function start_typing() {
+  const bio_caret = document.getElementById('bio_caret')
+  bio_caret.style.display = 'none'
+  type_text(document.getElementById('typed_name'), name_text, 110, () => {
+    document.getElementById('name_caret').style.display = 'none'
+    bio_caret.style.display = 'inline-block'
+    type_text(document.getElementById('typed_bio'), bio_text, 28)
+  })
+}
+
+function fmt_time(sec) {
+  if (!isFinite(sec)) return '0:00'
+  const m = Math.floor(sec / 60)
+  const s = Math.floor(sec % 60)
+  return m + ':' + String(s).padStart(2, '0')
+}
+
+function set_play_state(is_playing) {
+  play_icon.querySelector('path').setAttribute('d', is_playing ? pause_path : play_path)
+  player.classList.toggle('playing', is_playing)
+}
+
+enter.addEventListener('click', () => {
+  enter.classList.add('gone')
+  stack.classList.add('show')
+  audio.volume = Number(document.getElementById('vol_range').value)
+  audio.play().catch(() => {})
+  setTimeout(start_typing, 700)
+})
+
+audio.addEventListener('play', () => set_play_state(true))
+audio.addEventListener('pause', () => set_play_state(false))
+audio.addEventListener('loadedmetadata', () => { document.getElementById('t_all').textContent = fmt_time(audio.duration) })
+audio.addEventListener('timeupdate', () => {
+  document.getElementById('t_now').textContent = fmt_time(audio.currentTime)
+  document.getElementById('bar_fill').style.width = (audio.currentTime / (audio.duration || 1) * 100) + '%'
+})
+
+document.getElementById('play_btn').addEventListener('click', () => { audio.paused ? audio.play() : audio.pause() })
+document.getElementById('prev_btn').addEventListener('click', () => { audio.currentTime = 0 })
+document.getElementById('next_btn').addEventListener('click', () => { audio.currentTime = 0 })
+document.getElementById('bar').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect()
+  audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration
+})
+
+const vol_range = document.getElementById('vol_range')
+const wave_a = document.getElementById('wave_a')
+const wave_b = document.getElementById('wave_b')
+function apply_volume() {
+  audio.volume = Number(vol_range.value)
+  wave_a.style.opacity = audio.volume > 0 ? 1 : 0
+  wave_b.style.opacity = audio.volume > 0.5 ? 1 : 0
+}
+let last_volume = 0.5
+vol_range.addEventListener('input', apply_volume)
+document.getElementById('mute_btn').addEventListener('click', () => {
+  if (audio.volume > 0) {
+    last_volume = audio.volume
+    vol_range.value = 0
+  } else {
+    vol_range.value = last_volume
+  }
+  apply_volume()
+})
+
+document.querySelectorAll('.tilt').forEach((card) => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    card.style.setProperty('--mx', x + 'px')
+    card.style.setProperty('--my', y + 'px')
+    const rx = ((y / rect.height) - 0.5) * -5
+    const ry = ((x / rect.width) - 0.5) * 5
+    card.style.transform = 'perspective(900px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) translateY(-2px)'
+  })
+  card.addEventListener('mouseleave', () => { card.style.transform = '' })
+})
+
+async function load_presence() {
+  try {
+    const res = await fetch('https://api.lanyard.rest/v1/users/' + discord_id)
+    const json = await res.json()
+    if (!json.success) return
+    const data = json.data
+    const user = data.discord_user
+    const dot = document.getElementById('pres_dot')
+    dot.className = 'dot ' + (['online', 'idle', 'dnd'].includes(data.discord_status) ? data.discord_status : 'offline')
+    document.getElementById('pres_name').textContent = user.global_name || user.username
+    let line = 'currently doing nothing'
+    const game = data.activities.find((a) => a.type === 0)
+    const custom = data.activities.find((a) => a.type === 4)
+    if (game) line = 'playing ' + game.name
+    else if (custom && custom.state) line = custom.state
+    document.getElementById('pres_status').textContent = line
+  } catch (err) {}
+}
+load_presence()
+setInterval(load_presence, 20000)
+
+const canvas = document.getElementById('stars')
+const ctx = canvas.getContext('2d')
+let stars = []
+function resize_canvas() {
+  canvas.width = innerWidth
+  canvas.height = innerHeight
+  stars = Array.from({ length: Math.floor(innerWidth / 14) }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.6 + 0.4,
+    speed: Math.random() * 0.25 + 0.05,
+    phase: Math.random() * Math.PI * 2
+  }))
+}
+function draw_stars(time) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  stars.forEach((s) => {
+    s.y += s.speed
+    if (s.y > canvas.height) { s.y = -4; s.x = Math.random() * canvas.width }
+    ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(time / 1200 + s.phase))
+    ctx.fillStyle = '#fff'
+    ctx.beginPath()
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
+    ctx.fill()
+  })
+  requestAnimationFrame(draw_stars)
+}
+addEventListener('resize', resize_canvas)
+resize_canvas()
+requestAnimationFrame(draw_stars)
+</script>
+</body>
+</html>
